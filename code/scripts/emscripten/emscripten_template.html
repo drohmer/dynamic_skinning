@@ -234,7 +234,7 @@
         // ---- Settings given in the address (links of the showcases of the project page) ----
         // model=<name>, kernel=0|1|2 (damped sine, triangle, square), centers=0|1 (Clown: local centers),
         // weights=0|1 and show_weights=0|1 (Cthulhu: per-vertex bend weights and their coloring), skeleton=0|1,
-        // f, tau, A, D (parameters of the paper), play=0|1. Example: ?model=Clown&centers=0&play=1
+        // animation=<name> (e.g. Limb swing for Cthulhu), f, tau, A, D (parameters of the paper), play=0|1. Example: ?model=Clown&centers=0&play=1
         const query = new URLSearchParams(location.search);
         function applyQuery() {
           let names = '';
@@ -253,6 +253,7 @@
           const finish = () => {
             if (name && names.split(',').includes(name) && Module.ccall('web_current_model', 'string', [], []) !== name) { setTimeout(finish, 200); return; }
             if (query.has('skeleton')) num('web_set_skeleton', flag('skeleton'));
+            if (query.has('animation')) Module.ccall('web_set_animation', null, ['string'], [query.get('animation')]);
             [['f', 0], ['tau', 1], ['A', 2], ['D', 3]].forEach(([key, id]) => { if (query.has(key)) num('web_set_parameter', id, +query.get(key)); });
             if (query.has('play')) num('web_set_playing', flag('play'));
                 };

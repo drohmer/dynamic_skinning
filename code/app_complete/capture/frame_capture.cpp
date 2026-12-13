@@ -62,6 +62,14 @@ void frame_capture_structure::initialize_from_environment()
     if (zoom_env != nullptr)
         zoom = float(std::atof(zoom_env));
 
+    char const* animation_env = std::getenv("DS_CAPTURE_ANIMATION");
+    if (animation_env != nullptr)
+        animation = animation_env;
+
+    char const* uniform_env = std::getenv("DS_CAPTURE_CTHULHU_UNIFORM");
+    if (uniform_env != nullptr)
+        cthulhu_uniform = std::atoi(uniform_env);
+
     char const* eye_env = std::getenv("DS_CAPTURE_EYE");
     if (eye_env != nullptr) {
         std::stringstream se(eye_env);

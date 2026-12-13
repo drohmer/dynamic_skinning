@@ -126,6 +126,10 @@ int main(int, char* argv[])
 			scene.ds_params.amplitude = capture.amplitude;
 		if (capture.drag >= 0)
 			scene.ds_params.drag = capture.drag;
+		if (!capture.animation.empty())
+			scene.character.set_current_animation(capture.animation);
+		if (capture.cthulhu_uniform >= 0)
+			scene.cthulhu_use_bend_weights = (capture.cthulhu_uniform == 0);
 		if (capture.zoom != 1.0f)
 			scene.camera_control.camera_model.distance_to_center *= capture.zoom;
 		if (capture.gpu >= 0)
