@@ -25,7 +25,7 @@
 //   DS_CAPTURE_AMPLITUDE  amplitude A of the oscillations, e.g. 0 for the drag alone (default: model default)
 //   DS_CAPTURE_DRAG   drag weight D (default: model default)
 //   DS_CAPTURE_ZOOM   factor applied to the distance of the camera to its center, e.g. 1.5 to zoom out (default: 1)
-//   DS_CAPTURE_ANIMATION  name of the animation to play, e.g. "Limb swing" for Cthulhu (default: model default)
+//   DS_CAPTURE_ANIMATION  name of the animation to play, e.g. "Head turn" for Cthulhu (default: model default)
 //   DS_CAPTURE_CTHULHU_UNIFORM  1: Cthulhu deformed with uniform bend weights, 0: painted weights (default: unchanged)
 // The animation is started, frames are saved as <dir>/<model>_<k>_t<time>.png (without GUI by default),
 // and the application quits after the last frame.

@@ -560,55 +560,37 @@ skeleton_animation_structure build_cthulhu_head_shake(skeleton_structure const& 
 }
 
 
-skeleton_animation_structure build_cthulhu_limb_swing(skeleton_structure const& skeleton)
+skeleton_animation_structure build_cthulhu_head_turn(skeleton_structure const& skeleton)
 {
-    // Tunable parameters
-    float const angle_arm   = 30.0f * Pi / 180.0f;  // arms reaching forward
-    float const angle_elbow = 20.0f * Pi / 180.0f;  // forearms (hand joints) folding
-    float const angle_leg   = 25.0f * Pi / 180.0f;  // legs kicking forward (firm thighs)
-    float const duration = 6.0f;
+    // Tunable parameters: moderate moves of the head alone (rest of the body still)
+    float const angle_turn = 18.0f * Pi / 180.0f;  // head turning left and right (neck)
+    float const angle_nod  = 10.0f * Pi / 180.0f;  // head nod (neck)
+    float const duration = 6.5f;
 
     auto joint = [&](char const* name) { return find_joint(skeleton, name); };
     auto position = [&](int j) { return skeleton.joint_matrix_global[j].get_block_translation(); };
-    int const head = joint("Bone_003");
+    int const neck = joint("Bone_002"), head = joint("Bone_003");
     int const wing_R = joint("Bone_026"), wing_L = joint("Bone_034");
-    int const arm_R = joint("Bone_008"), hand_R = joint("Bone_009");
-    int const arm_L = joint("Bone_044"), hand_L = joint("Bone_045");
-    int const leg_R = joint("Bone_012"), foot_R = joint("Bone_014");
-    int const leg_L = joint("Bone_050"), foot_L = joint("Bone_052");
 
     // Body frame (as in build_cthulhu_head_shake)
-    vec3 forward = position(head) - position(0);
-    forward.y = 0.0f;
-    forward = normalize(forward);
+    vec3 const up = {0, 1, 0};
     vec3 const lateral = normalize(position(wing_R) - position(wing_L));
-    float const sign_arm_R = rotation_sign(skeleton, arm_R, hand_R, lateral, forward);
-    float const sign_arm_L = rotation_sign(skeleton, arm_L, hand_L, lateral, forward);
-    float const sign_leg_R = rotation_sign(skeleton, leg_R, foot_R, lateral, forward);
-    float const sign_leg_L = rotation_sign(skeleton, leg_L, foot_L, lateral, forward);
+    float const sign_turn = rotation_sign(skeleton, neck, head, up, lateral);
+    float const sign_nod = rotation_sign(skeleton, neck, head, lateral, -up);
 
-    // Quick moves (0.3 s) followed by pauses, where the soft parts keep oscillating
-    std::vector<float> const arm_time    = { 0.4f, 0.7f, 1.9f, 2.2f,  3.4f, 3.7f, 4.9f, 5.2f };
-    std::vector<float> const arm_value   = { 0, 1, 1, 0,  0, 1, 1, 0 };
-    std::vector<float> const elbow_time  = { 0.5f, 0.8f, 1.9f, 2.2f,  3.5f, 3.8f, 4.9f, 5.2f };
-    std::vector<float> const elbow_value = { 0, 1, 1, 0,  0, 1, 1, 0 };
-    std::vector<float> const leg_L_time  = { 0.4f, 0.7f, 1.9f, 2.2f };
-    std::vector<float> const leg_R_time  = { 3.4f, 3.7f, 4.9f, 5.2f };
-    std::vector<float> const leg_value   = { 0, 1, 1, 0 };
+    // Moves of about 0.5 s, each followed by a pause where the tentacles settle
+    std::vector<float> const turn_time  = { 0.5f, 1.0f, 2.5f, 3.2f, 4.7f, 5.2f };
+    std::vector<float> const turn_value = { 0, 1, 1, -1, -1, 0 };
+    std::vector<float> const nod_time   = { 0.5f, 1.0f, 2.5f, 2.85f, 3.2f, 4.7f, 5.2f };
+    std::vector<float> const nod_value  = { 0, 1, 1, 0, 1, 1, 0 };
 
     pose_structure const rest = rest_pose(skeleton);
     auto pose_at = [&](float t) {
-        float const arm = smooth_curve(t, arm_time, arm_value);
-        float const elbow = smooth_curve(t, elbow_time, elbow_value);
-        float const kick_L = smooth_curve(t, leg_L_time, leg_value);
-        float const kick_R = smooth_curve(t, leg_R_time, leg_value);
+        float const turn = smooth_curve(t, turn_time, turn_value);
+        float const nod = smooth_curve(t, nod_time, nod_value);
         pose_structure pose = rest;
-        pose = rotate_joint(skeleton, pose, arm_R, lateral, sign_arm_R * angle_arm * arm);
-        pose = rotate_joint(skeleton, pose, arm_L, lateral, sign_arm_L * angle_arm * arm);
-        pose = rotate_joint(skeleton, pose, hand_R, lateral, sign_arm_R * angle_elbow * elbow);
-        pose = rotate_joint(skeleton, pose, hand_L, lateral, sign_arm_L * angle_elbow * elbow);
-        pose = rotate_joint(skeleton, pose, leg_L, lateral, sign_leg_L * angle_leg * kick_L);
-        pose = rotate_joint(skeleton, pose, leg_R, lateral, sign_leg_R * angle_leg * kick_R);
+        pose = rotate_joint(skeleton, pose, neck, up, sign_turn * angle_turn * turn);
+        pose = rotate_joint(skeleton, pose, neck, lateral, sign_nod * angle_nod * nod);
         return pose;
     };
 

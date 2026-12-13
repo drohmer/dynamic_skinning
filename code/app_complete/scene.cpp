@@ -119,7 +119,7 @@ void scene_structure::load_model(std::string const& name)
 	}
 	if (name == "Cthulhu") {
 		character.animated_model.animation["Head shake"] = build_cthulhu_head_shake(character.animated_model.skeleton);
-		character.animated_model.animation["Limb swing"] = build_cthulhu_limb_swing(character.animated_model.skeleton);
+		character.animated_model.animation["Head turn"] = build_cthulhu_head_turn(character.animated_model.skeleton);
 		character.set_current_animation("Head shake");
 	}
 

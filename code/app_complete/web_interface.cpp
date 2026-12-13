@@ -46,7 +46,7 @@ EMSCRIPTEN_KEEPALIVE void web_reset() { scene.reset_pose(); }
 
 EMSCRIPTEN_KEEPALIVE char const* web_current_animation() { return scene.character.current_animation_name.c_str(); }
 
-// Animation of the current model, by name (e.g. "Limb swing" for Cthulhu); ignored if the model has no such animation
+// Animation of the current model, by name (e.g. "Head turn" for Cthulhu); ignored if the model has no such animation
 EMSCRIPTEN_KEEPALIVE void web_set_animation(char const* name)
 {
 	auto const& animations = scene.character.animated_model.animation;

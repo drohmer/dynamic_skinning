@@ -83,9 +83,9 @@ skeleton_animation_structure build_dragon_flight(skeleton_structure const& skele
 // Small angles: the large wings and long tentacles quickly self-intersect. Best seen with the per-vertex
 // bend weights (only the floppy parts deform: wing membranes, tentacles, spikes). Expects the rest pose.
 skeleton_animation_structure build_cthulhu_head_shake(skeleton_structure const& skeleton);
-// Cthulhu: the arms and legs alone swing forward and back, with quick moves and pauses (rest of the body still):
-// shows the per-vertex bend weights (firm thighs and torso, soft spikes and claws)
-skeleton_animation_structure build_cthulhu_limb_swing(skeleton_structure const& skeleton);
+// Cthulhu: the head alone turns and nods, with pauses (rest of the body still):
+// shows the per-vertex bend weights (firm skull, soft face tentacles)
+skeleton_animation_structure build_cthulhu_head_turn(skeleton_structure const& skeleton);
 
 // Train (figure of the paper, delayed LBS): the engine (root joint) goes over bumps of the track, with a
 // small roll on alternate sides. With the delayed LBS, each bump propagates from the engine to the last wagon.
