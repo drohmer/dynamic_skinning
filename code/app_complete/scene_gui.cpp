@@ -88,7 +88,7 @@ void scene_structure::display_gui()
 		gui.display_skeleton_joints = show_skeleton;
 	}
 	// Quick toggle of the bend weights coloring (models with per-vertex bend weights)
-	if (current_model_name == "Cthulhu" && cthulhu_use_bend_weights) {
+	if (current_model_name == "Cthulhu") {
 		ImGui::SameLine();
 		ImGui::Checkbox("Weights", &display_bend_weights);
 		if (ImGui::IsItemHovered())
@@ -162,13 +162,8 @@ void scene_structure::display_gui_settings()
 		                 cthulhu_resolutions, cthulhu_resolution_count)) {
 			changed = true;
 		}
-		if (ImGui::Checkbox("Per-vertex bend weights", &cthulhu_use_bend_weights)) {
-			changed = true;
-			if (!cthulhu_use_bend_weights) display_bend_weights = false;
-		}
-		if (cthulhu_use_bend_weights) {
-			ImGui::Checkbox("Display bend weights", &display_bend_weights);
-		}
+		ImGui::Checkbox("Per-vertex bend weights", &cthulhu_use_bend_weights);  // no reload: see uniform_bend
+		ImGui::Checkbox("Display bend weights", &display_bend_weights);
 		if (changed) {
 			load_model("Cthulhu");
 		}

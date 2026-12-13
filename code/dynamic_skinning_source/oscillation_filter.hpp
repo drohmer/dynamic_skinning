@@ -2,6 +2,7 @@
 
 #include "dynamic_skinning.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 
@@ -25,7 +26,12 @@ inline float oscillating_kernel(int k, dynamic_skinning_parameters const& params
     float t = k * DS_HISTORY_DT;
     float df = t * params.frequency_slope;
     float phase = (params.frequency + df) * t;
-    return params.amplitude * std::exp(-params.attenuation * t) * std::sin(phase);
+    float s = std::sin(phase);
+    if (params.kernel_shape == 1)       // triangle of the same period
+        s = (2.0f / 3.14159265f) * std::asin(std::max(-1.0f, std::min(1.0f, s)));
+    else if (params.kernel_shape == 2)  // square of the same period
+        s = (s > 0.0f) ? 1.0f : ((s < 0.0f) ? -1.0f : 0.0f);
+    return params.amplitude * std::exp(-params.attenuation * t) * s;
 }
 
 

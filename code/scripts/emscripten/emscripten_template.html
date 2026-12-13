@@ -231,6 +231,34 @@
           setInterval(sync, 300);
         }
 
+        // ---- Settings given in the address (links of the showcases of the project page) ----
+        // model=<name>, kernel=0|1|2 (damped sine, triangle, square), centers=0|1 (Clown: local centers),
+        // weights=0|1 and show_weights=0|1 (Cthulhu: per-vertex bend weights and their coloring), skeleton=0|1,
+        // f, tau, A, D (parameters of the paper), play=0|1. Example: ?model=Clown&centers=0&play=1
+        const query = new URLSearchParams(location.search);
+        function applyQuery() {
+          let names = '';
+          try { names = Module.ccall('web_model_names', 'string', [], []); } catch (e) {}
+          if (!names) { setTimeout(applyQuery, 200); return; }  // scene not initialized yet
+          const flag = key => (query.get(key) === '1' ? 1 : 0);
+          // set before the model is loaded (the Clown is built with or without its local centers)
+          if (query.has('kernel')) num('web_set_kernel_shape', +query.get('kernel'));
+          if (query.has('centers')) num('web_set_clown_local_centers', flag('centers'));
+          if (query.has('weights')) num('web_set_bend_weights', flag('weights'));
+          if (query.has('show_weights')) num('web_set_display_bend_weights', flag('show_weights'));
+          const name = query.get('model');
+          if (name && names.split(',').includes(name) && name !== Module.ccall('web_current_model', 'string', [], []))
+            if (requestModel(name)) Module.ccall('web_load_model', null, ['string'], [name]);
+          // once the model is loaded (it resets the parameters and stops the animation)
+          const finish = () => {
+            if (name && names.split(',').includes(name) && Module.ccall('web_current_model', 'string', [], []) !== name) { setTimeout(finish, 200); return; }
+            if (query.has('skeleton')) num('web_set_skeleton', flag('skeleton'));
+            [['f', 0], ['tau', 1], ['A', 2], ['D', 3]].forEach(([key, id]) => { if (query.has(key)) num('web_set_parameter', id, +query.get(key)); });
+            if (query.has('play')) num('web_set_playing', flag('play'));
+                };
+          finish();
+        }
+
         // ---- Models downloaded on demand ----
         // complete.data only holds the shaders and the default model (Giraffe). Each other model is a separate package
         // (model_<name>.js + model_<name>.data, made by file_packager): downloaded when the model is chosen
@@ -313,6 +341,7 @@
             onRuntimeInitialized: function() {
                 watchPackages();
                 if (usePanel) initPanel();
+                if ([...query.keys()].length) applyQuery();
                 setTimeout(prefetchModels, 3000);  // once the default model is displayed
             },
         };

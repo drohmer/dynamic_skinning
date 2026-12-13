@@ -43,6 +43,7 @@ uniform int ds_active;
 uniform int hier_max;
 uniform int hier_tile_w;    // tiling: vertices per row in hier_weights_tex
 uniform float bend_factor;
+uniform int uniform_bend;          // if 1, the deformation uses a bend weight of 1 (the coloring keeps the painted weights)
 uniform int display_bend_weights;  // if 1, encode γ^bend as white→soft red color
 
 // Per-joint data of the bend deformer, read by every vertex for each of its joints: uniform arrays rather
@@ -130,6 +131,7 @@ void main()
 
         // Read per-vertex bend weight γ^bend from first entry's .z channel
         float weight_bend = texelFetch(hier_weights_tex, ivec2(tile_col_base, tile_row), 0).z;
+        if (uniform_bend != 0) weight_bend = 1.0;
 
         for (int k = 0; k < hier_max; ++k) {
             // Read hierarchical weight entry: (joint_idx, beta, weight_bend, center_joint_idx)

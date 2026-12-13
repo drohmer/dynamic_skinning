@@ -290,6 +290,7 @@ void gpu_skinning_draw(gpu_skinning_state& state,
     opengl_uniform(state.skinning_shader, "hier_tile_w", state.HIER_TILE_W);
     opengl_uniform(state.skinning_shader, "bend_factor", bend_factor_val);
     opengl_uniform(state.skinning_shader, "display_bend_weights", display_bend_weights ? 1 : 0);
+    opengl_uniform(state.skinning_shader, "uniform_bend", params.uniform_bend ? 1 : 0);
     opengl_uniform(state.skinning_shader, "dlbs_active", params.delay_active ? 1 : 0);
     opengl_uniform(state.skinning_shader, "dlbs_head", dlbs_state.head);
     opengl_uniform(state.skinning_shader, "dlbs_N", delayed_lbs_state::N_history);

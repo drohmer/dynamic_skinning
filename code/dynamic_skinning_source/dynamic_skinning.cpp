@@ -203,7 +203,7 @@ void dynamic_skinning_apply(dynamic_skinning_state& state,
         auto const& weights = state.hierarchical_weights[i];
         auto const& centers = state.center_joints_per_vertex[i];
         vec3 const& p_vertex = mesh_deformed.position[i];
-        float w_bend = bend_base * state.weight_bend[i];
+        float w_bend = bend_base * (params.uniform_bend ? 1.0f : state.weight_bend[i]);
 
         for (int k = 0; k < static_cast<int>(joints.size()); ++k) {
             int j = joints[k];
@@ -253,6 +253,7 @@ void dynamic_skinning_display_gui(dynamic_skinning_parameters& params)
         ImGui::SliderFloat("Frequency", &params.frequency, 0.0f, 30.0f);
         ImGui::SliderFloat("Attenuation", &params.attenuation, 0.0f, 5.0f);
         ImGui::SliderFloat("Freq Slope", &params.frequency_slope, 0.0f, 30.0f);
+        ImGui::Combo("Kernel shape", &params.kernel_shape, "Damped sine\0Damped triangle\0Damped square\0");
         ImGui::SliderFloat("Bend Max Angle", &params.bend_max_angle, 0.0f, 6.28f);
         ImGui::SliderFloat("Bend Magnitude", &params.bend_magnitude, 0.0f, 3.0f);
     }

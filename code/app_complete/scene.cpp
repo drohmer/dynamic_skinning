@@ -73,7 +73,7 @@ void scene_structure::load_model(std::string const& name)
 	else if (name == "Cthulhu") {
 		std::string resolution = cthulhu_resolutions[cthulhu_resolution_index];
 		character = load_cthulhu_character(project::path + "assets/cthulhu/",
-		                                  resolution, cthulhu_use_bend_weights);
+		                                  resolution, true);  // painted weights always loaded (coloring), see uniform_bend
 	}
 	else {
 		auto models = get_legacy_models();
@@ -277,7 +277,7 @@ void scene_structure::update_flight_frequency()
 bool scene_structure::show_bend_weights() const
 {
 	// Only for the Cthulhu with its per-vertex bend weights (the other models have uniform weights)
-	return display_bend_weights && current_model_name == "Cthulhu" && cthulhu_use_bend_weights;
+	return display_bend_weights && current_model_name == "Cthulhu";
 }
 
 
@@ -301,6 +301,9 @@ void scene_structure::initialize()
 
 void scene_structure::display_frame()
 {
+	// Cthulhu "uniform weights": the deformation ignores the painted weights, the coloring keeps them
+	ds_params.uniform_bend = (current_model_name == "Cthulhu" && !cthulhu_use_bend_weights);
+
 	// Camera & environment
 	camera_projection.aspect_ratio = window.aspect_ratio();
 	environment.camera_projection = camera_projection.matrix();

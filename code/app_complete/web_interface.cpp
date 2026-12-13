@@ -90,18 +90,29 @@ EMSCRIPTEN_KEEPALIVE void web_set_parameter(int parameter, float value)
 	}
 }
 
-// Cthulhu: per-vertex bend weights (floppy wing membranes and tentacles), as the Settings checkbox
-// (the model is reloaded), and their coloring
+// Cthulhu: per-vertex bend weights (floppy wing membranes and tentacles), as the Settings checkbox,
+// and their coloring
 EMSCRIPTEN_KEEPALIVE int web_bend_weights() { return scene.cthulhu_use_bend_weights ? 1 : 0; }
 EMSCRIPTEN_KEEPALIVE void web_set_bend_weights(int active)
 {
-	if (scene.cthulhu_use_bend_weights == (active != 0)) return;
+	// no reload: the painted weights stay loaded for the coloring, the deformation uses uniform_bend
 	scene.cthulhu_use_bend_weights = (active != 0);
-	if (!scene.cthulhu_use_bend_weights) scene.display_bend_weights = false;
-	if (scene.current_model_name == "Cthulhu") scene.load_model("Cthulhu");
 }
 EMSCRIPTEN_KEEPALIVE int web_display_bend_weights() { return scene.display_bend_weights ? 1 : 0; }
 EMSCRIPTEN_KEEPALIVE void web_set_display_bend_weights(int visible) { scene.display_bend_weights = (visible != 0); }
+
+// Shape of the oscillation kernel: 0 damped sine (paper), 1 damped triangle, 2 damped square
+EMSCRIPTEN_KEEPALIVE int web_kernel_shape() { return scene.ds_params.kernel_shape; }
+EMSCRIPTEN_KEEPALIVE void web_set_kernel_shape(int shape) { scene.ds_params.kernel_shape = std::clamp(shape, 0, 2); }
+
+// Clown: local centers (arms and hat bent around their own origin), the model is reloaded
+EMSCRIPTEN_KEEPALIVE int web_clown_local_centers() { return scene.clown_flexible_origins ? 1 : 0; }
+EMSCRIPTEN_KEEPALIVE void web_set_clown_local_centers(int active)
+{
+	if (scene.clown_flexible_origins == (active != 0)) return;
+	scene.clown_flexible_origins = (active != 0);
+	if (scene.current_model_name == "Clown") scene.load_model("Clown");
+}
 
 // ImGui windows: hidden when the HTML panel is used, shown again by its "Advanced" button
 EMSCRIPTEN_KEEPALIVE int web_show_gui() { return scene.show_gui ? 1 : 0; }

@@ -15,6 +15,8 @@ struct dynamic_skinning_parameters {
     float drag            = 0.5f;   // weight D of the velocity (drag) term, independent of the oscillation amplitude
     float attenuation     = 1.5f;
     float frequency_slope = 0.0f;
+    int kernel_shape      = 0;      // oscillation kernel: 0 damped sine (paper), 1 damped triangle, 2 damped square
+    bool uniform_bend     = false;  // deformation with a bend weight of 1 everywhere (per-vertex weights kept for the coloring)
 
     // Delayed LBS (dLBS): the skinning uses the pose of the skeleton at time t - d_i / c
     bool delay_active  = false;
